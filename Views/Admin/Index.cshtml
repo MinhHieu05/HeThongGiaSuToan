@@ -1,0 +1,46 @@
+@model AdminDashboardViewModel
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+@{
+    ViewData["Title"] = "Khu vực quản lý";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <span class="eyebrow">QUẢN TRỊ HỆ THỐNG</span>
+        <h1>Khu vực quản lý</h1>
+        <p>Kiểm duyệt hồ sơ, quản lý tài khoản, danh mục và yêu cầu học.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <div class="admin-summary-grid">
+            <div class="admin-summary-card"><span>Tài khoản</span><strong>@Model.AccountCount</strong></div>
+            <div class="admin-summary-card"><span>Tài khoản chờ duyệt</span><strong>@Model.PendingAccountCount</strong></div>
+            <div class="admin-summary-card"><span>Hồ sơ chờ duyệt</span><strong>@Model.PendingProfileCount</strong></div>
+            <div class="admin-summary-card"><span>Yêu cầu chờ xác nhận</span><strong>@Model.PendingEnrollmentCount</strong></div>
+        </div>
+        <div class="admin-link-grid mt-4">
+            @if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: "Permission:Profiles.Manage")).Succeeded)
+            {
+                <a class="profile-management-link" asp-action="Profiles"><strong>Kiểm duyệt hồ sơ</strong><span>›</span></a>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: "Permission:Accounts.Manage")).Succeeded)
+            {
+                <a class="profile-management-link" asp-action="Accounts"><strong>Quản lý tài khoản</strong><span>›</span></a>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: "Permission:Catalogs.Manage")).Succeeded)
+            {
+                <a class="profile-management-link" asp-action="Catalogs"><strong>Danh mục lớp và hình thức</strong><span>›</span></a>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: "Permission:Enrollments.Manage")).Succeeded)
+            {
+                <a class="profile-management-link" asp-action="Enrollments"><strong>Yêu cầu đăng ký học</strong><span>›</span></a>
+            }
+            @if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: "Permission:Roles.Manage")).Succeeded)
+            {
+                <a class="profile-management-link" asp-controller="Roles" asp-action="Index"><strong>Vai trò và quyền</strong><span>›</span></a>
+            }
+        </div>
+    </div>
+</section>

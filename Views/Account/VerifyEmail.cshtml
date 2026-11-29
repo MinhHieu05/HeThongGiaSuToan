@@ -1,0 +1,34 @@
+@model HeThongGiaSuToan.Web.ViewModels.VerifyEmailViewModel
+@{
+    ViewData["Title"] = "Xác thực email";
+}
+
+<section class="account-page">
+    <div class="account-card">
+        <span class="eyebrow">XÁC THỰC TÀI KHOẢN</span>
+        <h1>Nhập mã OTP</h1>
+        <p class="account-intro">Mã gồm 6 chữ số đã được gửi đến email của bạn và có hiệu lực trong 5 phút.</p>
+        <form asp-action="VerifyEmail" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email đăng ký</label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-validation"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Code" class="form-label">Mã OTP</label>
+                <input asp-for="Code" class="form-control otp-input" inputmode="numeric" autocomplete="one-time-code" />
+                <span asp-validation-for="Code" class="field-validation"></span>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Xác thực email</button>
+        </form>
+        <form asp-action="ResendVerificationCode" method="post" class="resend-form">
+            <input type="hidden" name="Email" value="@Model.Email" />
+            <button class="btn btn-link" type="submit">Gửi lại mã xác thực</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

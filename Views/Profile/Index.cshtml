@@ -1,0 +1,85 @@
+@model ProfileOverviewViewModel
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    var profile = Model.HoSo;
+}
+
+<section class="page-heading">
+    <div class="container">
+        <span class="eyebrow">QUẢN LÝ TÀI KHOẢN</span>
+        <h1>Hồ sơ của tôi</h1>
+        <p>Quản lý thông tin cá nhân, chuyên môn và các lựa chọn giảng dạy.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        @if (profile is null)
+        {
+            <div class="empty-state profile-empty">
+                <h2 class="h4">Bạn chưa tạo hồ sơ gia sư</h2>
+                <p>Hãy bổ sung thông tin cá nhân để bắt đầu tạo hồ sơ giảng dạy.</p>
+                <a class="btn btn-primary" asp-action="Edit">Tạo hồ sơ cá nhân</a>
+            </div>
+        }
+        else
+        {
+            var statusText = profile.TrangThaiDuyet switch
+            {
+                "DaDuyet" => "Đã duyệt",
+                "TuChoi" => "Cần chỉnh sửa",
+                _ => "Chờ duyệt"
+            };
+            var statusClass = profile.TrangThaiDuyet == "DaDuyet"
+                ? "profile-status-approved"
+                : "profile-status-pending";
+
+            <div class="profile-management-card">
+                <div class="profile-management-header">
+                    <div class="d-flex align-items-center gap-3">
+                        @if (!string.IsNullOrWhiteSpace(profile.AnhDaiDien))
+                        {
+                            <img class="profile-avatar" src="@profile.AnhDaiDien" alt="Ảnh đại diện của @profile.HoTen" />
+                        }
+                        else
+                        {
+                            <div class="profile-avatar avatar-placeholder" aria-hidden="true">@(string.IsNullOrWhiteSpace(profile.HoTen) ? "G" : profile.HoTen[..1])</div>
+                        }
+                        <div>
+                            <span class="profile-status @statusClass">@statusText</span>
+                            <h2 class="h4 mt-2 mb-0">@profile.HoTen</h2>
+                            <p class="text-muted mb-0">@profile.KhuVuc</p>
+                        </div>
+                    </div>
+                    <a class="btn btn-outline-primary" asp-action="Edit">Sửa hồ sơ</a>
+                </div>
+
+                @if (profile.TrangThaiDuyet != "DaDuyet")
+                {
+                    <p class="profile-review-note">
+                        Khi hồ sơ hoặc thông tin dạy được thay đổi, hồ sơ sẽ chờ quản lý duyệt lại trước khi xuất hiện công khai.
+                    </p>
+                }
+
+                <div class="profile-management-grid">
+                    <a class="profile-management-link" asp-action="Expertise">
+                        <span class="profile-management-icon" aria-hidden="true">∑</span>
+                        <span>
+                            <strong>Chuyên môn và học phí</strong>
+                            <small>@(profile.ThongTinChuyenMon?.TrinhDo ?? "Chưa cập nhật thông tin chuyên môn")</small>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                    </a>
+                    <a class="profile-management-link" asp-action="TeachingOptions">
+                        <span class="profile-management-icon" aria-hidden="true">✓</span>
+                        <span>
+                            <strong>Lớp và hình thức dạy</strong>
+                            <small>@profile.HoSoLopHocs.Count lớp · @profile.HoSoHinhThucs.Count hình thức</small>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>

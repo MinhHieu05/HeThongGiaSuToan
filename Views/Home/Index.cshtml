@@ -1,0 +1,151 @@
+@model IReadOnlyList<HoSoCaNhan>
+@{
+    ViewData["Title"] = "Tìm gia sư Toán phù hợp";
+}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow"><span class="eyebrow-dot"></span> HỌC TOÁN VỮNG VÀNG HƠN</span>
+                <h1 class="hero-title">Tìm người đồng hành<br />giúp bạn <span>giỏi Toán hơn.</span></h1>
+                <p class="hero-description">
+                    Khám phá giáo viên và gia sư Toán đã được duyệt, xem kinh nghiệm,
+                    học phí và cách dạy phù hợp với mục tiêu học tập của bạn.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-primary btn-lg" asp-controller="Search" asp-action="Index">Khám phá gia sư <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-light btn-lg hero-secondary" href="#gia-su-noi-bat">Xem hồ sơ nổi bật</a>
+                </div>
+                <form class="quick-search mt-4" asp-controller="Search" asp-action="Index" method="get">
+                    <label class="visually-hidden" for="quickSearch">Tên gia sư hoặc khu vực</label>
+                    <span class="quick-search-icon" aria-hidden="true">⌕</span>
+                    <input id="quickSearch" name="q" type="search" placeholder="Tìm theo tên gia sư hoặc khu vực..." />
+                    <button class="btn btn-primary" type="submit">Tìm nhanh</button>
+                </form>
+                <div class="hero-proof">
+                    <span class="proof-icon" aria-hidden="true">✓</span>
+                    <span>Thông tin hồ sơ được kiểm duyệt</span>
+                    <span class="proof-divider"></span>
+                    <span>Không cần tạo tài khoản để tìm kiếm</span>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-illustration" aria-label="Minh họa học Toán">
+                    <div class="math-note math-note-one">y = ax + b</div>
+                    <div class="math-note math-note-two">π ≈ 3.14</div>
+                    <div class="math-note math-note-three">∫ f(x) dx</div>
+                    <div class="hero-orbit orbit-one"></div>
+                    <div class="hero-orbit orbit-two"></div>
+                    <div class="hero-card">
+                        <div class="hero-card-icon">∑</div>
+                        <span class="hero-card-label">Mỗi bài toán</span>
+                        <strong>Đều có lời giải</strong>
+                        <span class="hero-card-caption">Bắt đầu từ một người thầy phù hợp</span>
+                    </div>
+                    <span class="floating-star star-one" aria-hidden="true">✦</span>
+                    <span class="floating-star star-two" aria-hidden="true">✧</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="benefits-section">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <span class="benefit-icon benefit-blue" aria-hidden="true">⌕</span>
+                    <div><strong>Dễ dàng tìm kiếm</strong><span>Khám phá gia sư theo hồ sơ</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <span class="benefit-icon benefit-green" aria-hidden="true">✓</span>
+                    <div><strong>Hồ sơ rõ ràng</strong><span>Xem chuyên môn và kinh nghiệm</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="benefit-item">
+                    <span class="benefit-icon benefit-orange" aria-hidden="true">↗</span>
+                    <div><strong>Chủ động đăng ký</strong><span>Gửi yêu cầu học trực tiếp</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space" id="gia-su-noi-bat">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">GỢI Ý DÀNH CHO BẠN</span>
+                <h2>Gia sư Toán nổi bật</h2>
+                <p>Những hồ sơ đã được duyệt và sẵn sàng đồng hành cùng bạn.</p>
+            </div>
+            <a class="text-link" asp-controller="Search" asp-action="Index">Xem tất cả gia sư <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="row g-4">
+            @if (Model.Count == 0)
+            {
+                <div class="col-12">
+                    <div class="empty-state">Hiện chưa có hồ sơ gia sư nào được duyệt.</div>
+                </div>
+            }
+            else
+            {
+                @foreach (var profile in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="tutor-card h-100">
+                            <div class="tutor-card-top">
+                                @if (!string.IsNullOrWhiteSpace(profile.AnhDaiDien))
+                                {
+                                    <img class="avatar" src="@profile.AnhDaiDien" alt="Ảnh đại diện của @profile.HoTen" />
+                                }
+                                else
+                                {
+                                    <div class="avatar avatar-placeholder" aria-hidden="true">@profile.HoTen[..1]</div>
+                                }
+                                <span class="approved-badge"><span aria-hidden="true">✓</span> Đã duyệt</span>
+                            </div>
+                            <h3 class="tutor-name">@profile.HoTen</h3>
+                            <p class="tutor-specialty">@(profile.ThongTinChuyenMon?.TrinhDo ?? "Gia sư Toán") · @(profile.ThongTinChuyenMon?.ChuyenNganh ?? "Toán học")</p>
+                            <div class="tutor-meta"><span aria-hidden="true">⌖</span> @profile.KhuVuc</div>
+                            <div class="tutor-card-bottom">
+                                <div>
+                                    <span class="price-caption">Học phí</span>
+                                    <strong class="tutor-price">
+                                        @if (profile.ThongTinChuyenMon is not null)
+                                        {
+                                            @profile.ThongTinChuyenMon.HocPhi.ToString("N0") <small>đ / @profile.ThongTinChuyenMon.DonViHocPhi</small>
+                                        }
+                                        else
+                                        {
+                                            <span>Liên hệ</span>
+                                        }
+                                    </strong>
+                                </div>
+                                <a class="btn btn-outline-primary btn-sm" asp-controller="Search" asp-action="Details" asp-route-id="@profile.MaHoSo">Xem hồ sơ</a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<section class="join-banner">
+    <div class="container">
+        <div class="join-banner-inner">
+            <div>
+                <span class="eyebrow">BẠN LÀ GIÁO VIÊN TOÁN?</span>
+                <h2>Cùng chia sẻ kiến thức của bạn</h2>
+                <p>Hoàn thiện hồ sơ để học viên có thể tìm thấy bạn.</p>
+            </div>
+            <a class="btn btn-light btn-lg" href="#lien-he">Tìm hiểu thêm <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+</section>

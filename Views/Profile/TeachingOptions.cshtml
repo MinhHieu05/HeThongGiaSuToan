@@ -1,0 +1,67 @@
+@model ProfileTeachingOptionsViewModel
+@{
+    ViewData["Title"] = "Lớp và hình thức dạy";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <a class="back-link" asp-action="Index">← Hồ sơ của tôi</a>
+        <span class="eyebrow d-block mt-4">PHẠM VI GIẢNG DẠY</span>
+        <h1>Lớp và hình thức dạy</h1>
+        <p>Chọn các lớp và hình thức bạn có thể nhận giảng dạy.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <form asp-action="TeachingOptions" method="post" class="profile-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="profile-form-grid">
+                <fieldset class="profile-option-group">
+                    <legend>Lớp học</legend>
+                    @if (Model.Classes.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Chưa có danh mục lớp học.</p>
+                    }
+                    else
+                    {
+                        <div class="profile-option-list">
+                            @foreach (var option in Model.Classes)
+                            {
+                                <label class="profile-option">
+                                    <input type="checkbox" name="SelectedClassIds" value="@option.Id" checked="@option.IsSelected" />
+                                    <span>@option.Name</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    <span asp-validation-for="SelectedClassIds" class="field-validation"></span>
+                </fieldset>
+                <fieldset class="profile-option-group">
+                    <legend>Hình thức giảng dạy</legend>
+                    @if (Model.TeachingMethods.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Chưa có danh mục hình thức giảng dạy.</p>
+                    }
+                    else
+                    {
+                        <div class="profile-option-list">
+                            @foreach (var option in Model.TeachingMethods)
+                            {
+                                <label class="profile-option">
+                                    <input type="checkbox" name="SelectedTeachingMethodIds" value="@option.Id" checked="@option.IsSelected" />
+                                    <span>@option.Name</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    <span asp-validation-for="SelectedTeachingMethodIds" class="field-validation"></span>
+                </fieldset>
+            </div>
+            <div class="profile-form-actions">
+                <a class="btn btn-light" asp-action="Index">Hủy</a>
+                <button class="btn btn-primary" type="submit">Lưu lựa chọn</button>
+            </div>
+        </form>
+    </div>
+</section>

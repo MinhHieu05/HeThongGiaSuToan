@@ -1,0 +1,71 @@
+@model ExpertiseEditViewModel
+@{
+    ViewData["Title"] = "Chuyên môn và học phí";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <a class="back-link" asp-action="Index">← Hồ sơ của tôi</a>
+        <span class="eyebrow d-block mt-4">THÔNG TIN GIẢNG DẠY</span>
+        <h1>Chuyên môn và học phí</h1>
+        <p>Mô tả trình độ, kinh nghiệm và mức học phí bạn đề xuất.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <form asp-action="Expertise" method="post" class="profile-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="profile-form-grid">
+                <div class="profile-form-field">
+                    <label asp-for="TrinhDo" class="form-label">Trình độ</label>
+                    <input asp-for="TrinhDo" class="form-control" placeholder="Ví dụ: Sinh viên năm 3" />
+                    <span asp-validation-for="TrinhDo" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="ChuyenNganh" class="form-label">Chuyên ngành <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="ChuyenNganh" class="form-control" />
+                    <span asp-validation-for="ChuyenNganh" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="BangCap" class="form-label">Bằng cấp / chứng chỉ <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="BangCap" class="form-control" />
+                    <span asp-validation-for="BangCap" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="KinhNghiemGiangDay" class="form-label">Kinh nghiệm giảng dạy <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="KinhNghiemGiangDay" class="form-control" />
+                    <span asp-validation-for="KinhNghiemGiangDay" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="DoiTuongGiangDay" class="form-label">Đối tượng giảng dạy <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="DoiTuongGiangDay" class="form-control" placeholder="Ví dụ: Học sinh cấp 2, cấp 3" />
+                    <span asp-validation-for="DoiTuongGiangDay" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="HocPhi" class="form-label">Học phí (đồng)</label>
+                    <input asp-for="HocPhi" type="number" min="0" max="100000000" class="form-control" />
+                    <span asp-validation-for="HocPhi" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="DonViHocPhi" class="form-label">Đơn vị học phí</label>
+                    <input asp-for="DonViHocPhi" class="form-control" placeholder="Ví dụ: buổi 90 phút" />
+                    <span asp-validation-for="DonViHocPhi" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field profile-form-field-wide">
+                    <label asp-for="MoTaChuyenMon" class="form-label">Mô tả chuyên môn <span class="optional-label">(không bắt buộc)</span></label>
+                    <textarea asp-for="MoTaChuyenMon" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="MoTaChuyenMon" class="field-validation"></span>
+                </div>
+            </div>
+            <div class="profile-form-actions">
+                <a class="btn btn-light" asp-action="Index">Hủy</a>
+                <button class="btn btn-primary" type="submit">Lưu chuyên môn</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
