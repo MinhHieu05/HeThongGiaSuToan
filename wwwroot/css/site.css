@@ -68,6 +68,72 @@ a:hover {
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
+.authenticated-navbar {
+  background: #f9fbff;
+  border-bottom-color: #dce6fa;
+}
+
+.account-nav-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  color: #33415c;
+  background: #edf3ff;
+  border: 1px solid #dce6fa;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.account-nav-name {
+  font-weight: 700;
+}
+
+.account-nav-role {
+  padding-left: 0.45rem;
+  color: var(--primary-dark);
+  border-left: 1px solid #cbd8f6;
+  font-size: 0.75rem;
+}
+
+.account-shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+
+.account-shell main {
+  flex: 1;
+}
+
+.account-header {
+  padding: 0.8rem 0;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-header .brand-lockup {
+  margin: 0;
+}
+
+.account-return-link {
+  color: #53627a;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.account-footer {
+  padding: 1.1rem 0;
+  color: #718096;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.account-footer a {
+  color: #53627a;
+}
+
 .brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -1132,6 +1198,44 @@ a:hover {
 .account-card .form-select:focus {
   border-color: #9ab2f5;
   box-shadow: 0 0 0 0.2rem rgba(56, 103, 232, 0.12);
+}
+
+.verification-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: 0.55rem;
+  padding: 0.8rem;
+  background: #f8faff;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  cursor: pointer;
+}
+
+.verification-option input {
+  margin-top: 0.25rem;
+  accent-color: var(--primary);
+}
+
+.verification-option strong,
+.verification-option small {
+  display: block;
+}
+
+.verification-option strong {
+  color: #39465d;
+  font-size: 0.85rem;
+}
+
+.verification-option small {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.account-verification-link {
+  margin: -0.8rem 0 1.2rem;
+  font-size: 0.84rem;
 }
 
 .field-validation {

@@ -7,7 +7,8 @@
     <div class="account-card">
         <span class="eyebrow">CHÀO MỪNG TRỞ LẠI</span>
         <h1>Đăng nhập</h1>
-        <p class="account-intro">Tài khoản giáo viên/gia sư cần được quản lý duyệt trước khi đăng nhập. Sau khi đăng nhập, quản lý vào khu vực quản trị; giáo viên/gia sư vào trang hồ sơ và chức năng tài khoản.</p>
+        <p class="account-intro">Tài khoản mới có thể được kích hoạt bằng OTP hoặc sau khi quản trị viên phê duyệt. Sau khi đăng nhập, bạn sẽ thấy các chức năng phù hợp với vai trò của mình.</p>
+        <p class="account-verification-link">Chưa kích hoạt tài khoản? <a asp-action="VerifyEmail">Xác thực bằng OTP</a></p>
         <form asp-action="Login" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <input asp-for="ReturnUrl" type="hidden" />

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f8fc" />
+    <title>@ViewData["Title"] - Gia Sư Toán</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HeThongGiaSuToan.Web.styles.css" asp-append-version="true" />
+</head>
+<body class="account-shell">
+    <header class="account-header">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">∑</span>
+                <span>Gia Sư <strong>Toán</strong></span>
+            </a>
+            <a class="account-return-link" asp-controller="Home" asp-action="Index">Quay lại website</a>
+        </div>
+    </header>
+    <main role="main">
+        @if (TempData["StatusMessage"] is string statusMessage)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    @statusMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @errorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="account-footer">
+        <div class="container d-flex justify-content-between flex-wrap gap-2">
+            <span>© @DateTime.Now.Year Gia Sư Toán</span>
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        </div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

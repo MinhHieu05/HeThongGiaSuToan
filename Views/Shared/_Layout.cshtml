@@ -1,5 +1,13 @@
 ﻿@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 @{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var accountRoleName = User.IsInRole("QuanLy")
+        ? "Quản lý"
+        : User.IsInRole("GiaoVien")
+            ? "Giáo viên"
+            : User.IsInRole("GiaSu")
+                ? "Gia sư"
+                : "Tài khoản";
     var adminLinkController = string.Empty;
     var adminLinkAction = string.Empty;
     if (User.Identity?.IsAuthenticated == true)
@@ -36,9 +44,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HeThongGiaSuToan.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(isAuthenticated ? "signed-in-site" : "public-site")">
     <header>
-        <nav class="navbar navbar-expand-lg site-navbar">
+        <nav class="navbar navbar-expand-lg site-navbar @(isAuthenticated ? "authenticated-navbar" : "public-navbar")">
             <div class="container">
                 <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark" aria-hidden="true">∑</span>
@@ -50,20 +58,35 @@
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Search" asp-action="Index">Tìm gia sư</a>
-                        </li>
-                        @if (User.IsInRole("GiaoVien") || User.IsInRole("GiaSu"))
+                        @if (!isAuthenticated)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Profile" asp-action="Index">Hồ sơ của tôi</a>
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Enrollment" asp-action="MyRequests">Yêu cầu học</a>
+                                <a class="nav-link" asp-controller="Search" asp-action="Index">Tìm gia sư</a>
                             </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            </li>
+                            @if (User.IsInRole("GiaoVien") || User.IsInRole("GiaSu"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Profile" asp-action="Index">Hồ sơ của tôi</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Enrollment" asp-action="MyRequests">Yêu cầu học</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Search" asp-action="Index">Tìm gia sư</a>
+                                </li>
+                            }
                         }
                         @if (!string.IsNullOrEmpty(adminLinkController))
                         {
@@ -71,28 +94,29 @@
                                 <a class="nav-link" asp-controller="@adminLinkController" asp-action="@adminLinkAction">Quản lý</a>
                             </li>
                         }
-                        <li class="nav-item ms-lg-2">
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
-                                <span class="nav-link d-inline-block">@User.Identity.Name</span>
-                            }
-                            else
-                            {
-                                <a class="nav-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-                            }
-                        </li>
-                        <li class="nav-item ms-lg-2">
-                            @if (User.Identity?.IsAuthenticated == true)
-                            {
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <span class="account-nav-chip">
+                                    <span class="account-nav-name">@User.Identity!.Name</span>
+                                    <span class="account-nav-role">@accountRoleName</span>
+                                </span>
+                            </li>
+                            <li class="nav-item ms-lg-2">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
                                     <button class="btn btn-outline-danger btn-sm px-3" type="submit" aria-label="Đăng xuất khỏi hệ thống">Đăng xuất</button>
                                 </form>
-                            }
-                            else
-                            {
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item ms-lg-2">
                                 <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Register">Đăng ký gia sư</a>
-                            }
-                        </li>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

@@ -21,6 +21,9 @@ public class RegisterAccountViewModel
     [Required(ErrorMessage = "Vui lòng chọn vai trò.")]
     public string Role { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Vui lòng chọn cách kích hoạt tài khoản.")]
+    public string VerificationMethod { get; set; } = "Otp";
+
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
     [StringLength(100, MinimumLength = 8, ErrorMessage = "Mật khẩu phải có ít nhất 8 ký tự.")]
     [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$", ErrorMessage = "Mật khẩu cần có chữ hoa, chữ thường và chữ số.")]

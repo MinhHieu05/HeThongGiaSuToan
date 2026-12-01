@@ -11,6 +11,8 @@ public class AccountService
 {
     private const string TeacherRole = "GiaoVien";
     private const string TutorRole = "GiaSu";
+    private const string OtpVerificationMethod = "Otp";
+    private const string ManagerApprovalMethod = "ManagerApproval";
     private const string PendingApprovalStatus = "ChoXacThuc";
     private const string ActiveStatus = "HoatDong";
     private const string LockedStatus = "BiKhoa";
@@ -47,6 +49,11 @@ public class AccountService
         if (model.Role is not (TeacherRole or TutorRole))
         {
             return new AccountOperationResult(AccountOperationStatus.InvalidRole);
+        }
+
+        if (model.VerificationMethod is not (OtpVerificationMethod or ManagerApprovalMethod))
+        {
+            return new AccountOperationResult(AccountOperationStatus.InvalidVerificationMethod);
         }
 
         if (await _dbContext.TaiKhoans.AnyAsync(
@@ -87,13 +94,21 @@ public class AccountService
         });
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
+
+        if (model.VerificationMethod == OtpVerificationMethod)
+        {
+            await IssueOtpAsync(account, RegistrationPurpose);
+        }
+
         return new AccountOperationResult(AccountOperationStatus.Success);
     }
 
     public async Task<AccountOperationResult> VerifyRegistrationAsync(string email, string code)
     {
         var account = await FindAccountByEmailAsync(email);
-        if (account is null || account.TrangThai != PendingApprovalStatus)
+        if (account is null ||
+            account.TrangThai != PendingApprovalStatus ||
+            await IsRegistrationEmailVerifiedAsync(account.MaTaiKhoan))
         {
             return new AccountOperationResult(AccountOperationStatus.InvalidCode);
         }
@@ -112,16 +127,18 @@ public class AccountService
         }
 
         otpResult.Otp!.TrangThai = UsedCodeStatus;
-        account.TrangThai = PendingApprovalStatus;
+        account.TrangThai = ActiveStatus;
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
-        return new AccountOperationResult(AccountOperationStatus.PendingManagerApproval, account);
+        return new AccountOperationResult(AccountOperationStatus.Success, account);
     }
 
     public async Task<AccountOperationResult> ResendRegistrationCodeAsync(string email)
     {
         var account = await FindAccountByEmailAsync(email);
-        if (account is null || account.TrangThai != PendingApprovalStatus)
+        if (account is null ||
+            account.TrangThai != PendingApprovalStatus ||
+            await IsRegistrationEmailVerifiedAsync(account.MaTaiKhoan))
         {
             return new AccountOperationResult(AccountOperationStatus.InvalidCode);
         }
@@ -148,6 +165,11 @@ public class AccountService
         if (account is null)
         {
             return new AccountOperationResult(AccountOperationStatus.InvalidCredentials);
+        }
+
+        if (account.MatKhau.StartsWith("DEMO_HASH_", StringComparison.Ordinal))
+        {
+            return new AccountOperationResult(AccountOperationStatus.DemoPasswordNotSet);
         }
 
         PasswordVerificationResult verificationResult;
@@ -181,7 +203,7 @@ public class AccountService
 
         if (account.TrangThai == PendingApprovalStatus)
         {
-            return new AccountOperationResult(AccountOperationStatus.PendingManagerApproval);
+            return new AccountOperationResult(AccountOperationStatus.PendingManagerApproval, account);
         }
 
         if (account.TrangThai != ActiveStatus)
@@ -337,5 +359,13 @@ public class AccountService
         var normalizedEmail = email.Trim().ToLowerInvariant();
         return _dbContext.TaiKhoans.SingleOrDefaultAsync(
             account => account.Email.ToLower() == normalizedEmail);
+    }
+
+    private Task<bool> IsRegistrationEmailVerifiedAsync(int accountId)
+    {
+        return _dbContext.MaXacThucs.AnyAsync(otp =>
+            otp.MaTaiKhoan == accountId &&
+            otp.MucDich == RegistrationPurpose &&
+            otp.TrangThai == UsedCodeStatus);
     }
 }

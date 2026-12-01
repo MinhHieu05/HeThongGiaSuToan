@@ -7,7 +7,7 @@
     <div class="account-card">
         <span class="eyebrow">THAM GIA CÙNG CHÚNG TÔI</span>
         <h1>Tạo tài khoản gia sư</h1>
-        <p class="account-intro">Đăng ký với vai trò giáo viên hoặc gia sư. Sau khi gửi yêu cầu, quản lý sẽ duyệt quyền truy cập trước khi bạn đăng nhập.</p>
+        <p class="account-intro">Chọn một trong hai cách kích hoạt: xác thực email bằng OTP để vào hệ thống ngay, hoặc chờ quản trị viên duyệt tài khoản.</p>
         <form asp-action="Register" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <div class="mb-3">
@@ -34,6 +34,24 @@
                 </select>
                 <span asp-validation-for="Role" class="field-validation"></span>
             </div>
+            <fieldset class="mb-4">
+                <legend class="form-label">Cách kích hoạt tài khoản</legend>
+                <label class="verification-option">
+                    <input asp-for="VerificationMethod" type="radio" value="Otp" />
+                    <span>
+                        <strong>Xác thực bằng mã OTP</strong>
+                        <small>Gửi mã đến email; nhập mã hợp lệ để kích hoạt tài khoản ngay.</small>
+                    </span>
+                </label>
+                <label class="verification-option">
+                    <input asp-for="VerificationMethod" type="radio" value="ManagerApproval" />
+                    <span>
+                        <strong>Chờ quản trị viên phê duyệt</strong>
+                        <small>Không cần OTP; quản trị viên sẽ duyệt hoặc từ chối yêu cầu.</small>
+                    </span>
+                </label>
+                <span asp-validation-for="VerificationMethod" class="field-validation"></span>
+            </fieldset>
             <div class="mb-3">
                 <label asp-for="Password" class="form-label">Mật khẩu</label>
                 <input asp-for="Password" class="form-control" autocomplete="new-password" />
@@ -45,7 +63,7 @@
                 <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
                 <span asp-validation-for="ConfirmPassword" class="field-validation"></span>
             </div>
-            <button class="btn btn-primary w-100" type="submit">Gửi yêu cầu đăng ký</button>
+            <button class="btn btn-primary w-100" type="submit">Tạo tài khoản</button>
         </form>
         <p class="account-bottom">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
     </div>

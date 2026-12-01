@@ -11,7 +11,6 @@ namespace HeThongGiaSuToan.Web.Controllers;
 public class AdminController : Controller
 {
     private const string ManagerApprovalPendingStatus = "ChoXacThuc";
-
     private readonly ApplicationDbContext _dbContext;
 
     public AdminController(ApplicationDbContext dbContext)
