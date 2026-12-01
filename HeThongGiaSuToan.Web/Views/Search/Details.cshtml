@@ -1,0 +1,111 @@
+@model HoSoCaNhan
+@{
+    ViewData["Title"] = $"Hồ sơ {Model.HoTen}";
+    var expertise = Model.ThongTinChuyenMon;
+}
+
+<section class="page-heading">
+    <div class="container">
+        <a class="back-link" asp-action="Index">← Quay lại danh sách gia sư</a>
+        <span class="eyebrow d-block mt-4">HỒ SƠ GIA SƯ</span>
+        <h1>Thông tin gia sư</h1>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <div class="profile-detail">
+            <div class="profile-summary">
+                @if (!string.IsNullOrWhiteSpace(Model.AnhDaiDien))
+                {
+                    <img class="profile-avatar" src="@Model.AnhDaiDien" alt="Ảnh đại diện của @Model.HoTen" />
+                }
+                else
+                {
+                    <div class="profile-avatar avatar-placeholder" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.HoTen) ? "G" : Model.HoTen[..1])</div>
+                }
+                <div>
+                    <span class="approved-badge"><span aria-hidden="true">✓</span> Hồ sơ đã duyệt</span>
+                    <h2>@Model.HoTen</h2>
+                    <p class="tutor-specialty mb-2">@(expertise?.TrinhDo ?? "Gia sư Toán") · @(expertise?.ChuyenNganh ?? "Toán học")</p>
+                    <div class="tutor-meta"><span aria-hidden="true">⌖</span> @Model.KhuVuc</div>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <section class="profile-section">
+                    <h3>Giới thiệu</h3>
+                    <p>@(string.IsNullOrWhiteSpace(Model.MoTaBanThan) ? "Gia sư chưa cập nhật phần giới thiệu." : Model.MoTaBanThan)</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.GioiTinh))
+                    {
+                        <p class="profile-detail-line"><strong>Giới tính:</strong> @Model.GioiTinh</p>
+                    }
+                </section>
+
+                @if (expertise is not null)
+                {
+                    <section class="profile-section">
+                        <h3>Chuyên môn và kinh nghiệm</h3>
+                        <dl class="detail-grid">
+                            <div><dt>Trình độ</dt><dd>@expertise.TrinhDo</dd></div>
+                            <div><dt>Chuyên ngành</dt><dd>@(expertise.ChuyenNganh ?? "Chưa cập nhật")</dd></div>
+                            <div><dt>Bằng cấp</dt><dd>@(expertise.BangCap ?? "Chưa cập nhật")</dd></div>
+                            <div><dt>Kinh nghiệm</dt><dd>@(expertise.KinhNghiemGiangDay ?? "Chưa cập nhật")</dd></div>
+                            <div><dt>Đối tượng giảng dạy</dt><dd>@(expertise.DoiTuongGiangDay ?? "Chưa cập nhật")</dd></div>
+                            <div><dt>Học phí</dt><dd>@expertise.HocPhi.ToString("N0") đ / @expertise.DonViHocPhi</dd></div>
+                        </dl>
+                        @if (!string.IsNullOrWhiteSpace(expertise.MoTaChuyenMon))
+                        {
+                            <p class="mb-0">@expertise.MoTaChuyenMon</p>
+                        }
+                    </section>
+                }
+
+                <section class="profile-section">
+                    <h3>Lớp có thể giảng dạy</h3>
+                    @if (Model.HoSoLopHocs.Count > 0)
+                    {
+                        <div class="tag-list">
+                            @foreach (var profileClass in Model.HoSoLopHocs)
+                            {
+                                <span class="info-tag">@profileClass.LopHoc.TenLop</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chưa cập nhật thông tin lớp học.</p>
+                    }
+                </section>
+
+                <section class="profile-section">
+                    <h3>Hình thức giảng dạy</h3>
+                    @if (Model.HoSoHinhThucs.Count > 0)
+                    {
+                        <div class="tag-list">
+                            @foreach (var method in Model.HoSoHinhThucs)
+                            {
+                                <span class="info-tag">@method.HinhThucGiangDay.TenHinhThuc</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Chưa cập nhật hình thức giảng dạy.</p>
+                    }
+                </section>
+
+                @if (Model.HoSoLopHocs.Count > 0)
+                {
+                    <section class="profile-section">
+                        <h3>Đăng ký học</h3>
+                        <p>Gửi yêu cầu để gia sư liên hệ lại với bạn.</p>
+                        <a class="btn btn-primary" asp-controller="Enrollment" asp-action="Create" asp-route-profileId="@Model.MaHoSo">
+                            Gửi yêu cầu đăng ký
+                        </a>
+                    </section>
+                }
+            </div>
+        </div>
+    </div>
+</section>

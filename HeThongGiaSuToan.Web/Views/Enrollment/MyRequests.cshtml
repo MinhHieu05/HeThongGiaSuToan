@@ -1,0 +1,73 @@
+@model EnrollmentListViewModel
+@{
+    ViewData["Title"] = "Yêu cầu đăng ký học";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <span class="eyebrow">KHU VỰC GIA SƯ</span>
+        <h1>Yêu cầu đăng ký học</h1>
+        <p>Xem thông tin học viên và cập nhật trạng thái yêu cầu liên quan đến hồ sơ của bạn.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        @if (Model.Requests.Count == 0)
+        {
+            <div class="empty-state">Bạn chưa nhận được yêu cầu đăng ký học nào.</div>
+        }
+        else
+        {
+            <div class="table-responsive profile-form">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Học viên</th>
+                            <th>Liên hệ</th>
+                            <th>Lớp</th>
+                            <th>Nội dung</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@request.HoTenHocVien</td>
+                                <td>
+                                    <div>@request.SoDienThoai</div>
+                                    @if (!string.IsNullOrWhiteSpace(request.Email))
+                                    {
+                                        <small class="text-muted">@request.Email</small>
+                                    }
+                                </td>
+                                <td>@request.LopHoc.TenLop</td>
+                                <td>@(string.IsNullOrWhiteSpace(request.NoiDungDangKy) ? "—" : request.NoiDungDangKy)</td>
+                                <td>@(request.TrangThai switch { "ChoXacNhan" => "Chờ xác nhận", "DaXacNhan" => "Đã xác nhận", "TuChoi" => "Đã từ chối", _ => request.TrangThai })</td>
+                                <td>
+                                    @if (request.TrangThai == "ChoXacNhan")
+                                    {
+                                        <div class="d-flex gap-2">
+                                            <form asp-action="UpdateRequestStatus" method="post">
+                                                <input type="hidden" name="id" value="@request.MaDangKy" />
+                                                <input type="hidden" name="status" value="DaXacNhan" />
+                                                <button class="btn btn-sm btn-primary" type="submit">Xác nhận</button>
+                                            </form>
+                                            <form asp-action="UpdateRequestStatus" method="post">
+                                                <input type="hidden" name="id" value="@request.MaDangKy" />
+                                                <input type="hidden" name="status" value="TuChoi" />
+                                                <button class="btn btn-sm btn-outline-primary" type="submit">Từ chối</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

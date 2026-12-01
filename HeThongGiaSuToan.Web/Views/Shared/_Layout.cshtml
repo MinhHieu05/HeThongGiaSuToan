@@ -1,0 +1,164 @@
+﻿@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var accountRoleName = User.IsInRole("QuanLy")
+        ? "Quản lý"
+        : User.IsInRole("GiaoVien")
+            ? "Giáo viên"
+            : User.IsInRole("GiaSu")
+                ? "Gia sư"
+                : "Tài khoản";
+    var adminLinkController = string.Empty;
+    var adminLinkAction = string.Empty;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var adminLinks = new[]
+        {
+            (Controller: "Admin", Action: "Index", Policy: "Permission:Dashboard.View"),
+            (Controller: "Admin", Action: "Accounts", Policy: "Permission:Accounts.Manage"),
+            (Controller: "Admin", Action: "Profiles", Policy: "Permission:Profiles.Manage"),
+            (Controller: "Admin", Action: "Catalogs", Policy: "Permission:Catalogs.Manage"),
+            (Controller: "Admin", Action: "Enrollments", Policy: "Permission:Enrollments.Manage"),
+            (Controller: "Roles", Action: "Index", Policy: "Permission:Roles.Manage")
+        };
+        foreach (var link in adminLinks)
+        {
+            if ((await AuthorizationService.AuthorizeAsync(User, resource: null, policyName: link.Policy)).Succeeded)
+            {
+                adminLinkController = link.Controller;
+                adminLinkAction = link.Action;
+                break;
+            }
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f8fc" />
+    <title>@ViewData["Title"] - Gia Sư Toán</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HeThongGiaSuToan.Web.styles.css" asp-append-version="true" />
+</head>
+<body class="@(isAuthenticated ? "signed-in-site" : "public-site")">
+    <header>
+        <nav class="navbar navbar-expand-lg site-navbar @(isAuthenticated ? "authenticated-navbar" : "public-navbar")">
+            <div class="container">
+                <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">∑</span>
+                    <span>Gia Sư <strong>Toán</strong></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+                        aria-expanded="false" aria-label="Mở menu điều hướng">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        @if (!isAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Search" asp-action="Index">Tìm gia sư</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            </li>
+                            @if (User.IsInRole("GiaoVien") || User.IsInRole("GiaSu"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Profile" asp-action="Index">Hồ sơ của tôi</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Enrollment" asp-action="MyRequests">Yêu cầu học</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Search" asp-action="Index">Tìm gia sư</a>
+                                </li>
+                            }
+                        }
+                        @if (!string.IsNullOrEmpty(adminLinkController))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="@adminLinkController" asp-action="@adminLinkAction">Quản lý</a>
+                            </li>
+                        }
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <span class="account-nav-chip">
+                                    <span class="account-nav-name">@User.Identity!.Name</span>
+                                    <span class="account-nav-role">@accountRoleName</span>
+                                </span>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button class="btn btn-outline-danger btn-sm px-3" type="submit" aria-label="Đăng xuất khỏi hệ thống">Đăng xuất</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Register">Đăng ký gia sư</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main role="main">
+        @if (TempData["StatusMessage"] is string statusMessage)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    @statusMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="container pt-3">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @errorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer" id="lien-he">
+        <div class="container">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-7">
+                    <a class="footer-brand" asp-controller="Home" asp-action="Index">Gia Sư Toán</a>
+                    <p class="mb-0">Kết nối người học với giáo viên và gia sư Toán phù hợp.</p>
+                </div>
+                <div class="col-md-5 text-md-end">
+                    <span>© @DateTime.Now.Year Gia Sư Toán · Dự án học tập</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

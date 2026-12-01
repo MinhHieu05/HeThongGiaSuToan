@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Đang chờ duyệt";
+}
+
+<section class="account-page">
+    <div class="account-card">
+        <span class="eyebrow">YÊU CẦU ĐÃ GỬI</span>
+        <h1>Đang chờ quản trị viên duyệt</h1>
+        <p class="account-intro">
+            Yêu cầu tạo tài khoản đã được gửi đến quản trị viên. Bạn có thể đăng nhập sau khi tài khoản được phê duyệt.
+            Quản trị viên cũng có thể từ chối yêu cầu nếu tài khoản không phù hợp.
+        </p>
+        <a class="btn btn-primary w-100" asp-action="Login">Quay lại đăng nhập</a>
+        <p class="account-bottom">
+            Muốn dùng OTP thay thế? <a asp-action="VerifyEmail">Xác thực email</a>
+        </p>
+    </div>
+</section>

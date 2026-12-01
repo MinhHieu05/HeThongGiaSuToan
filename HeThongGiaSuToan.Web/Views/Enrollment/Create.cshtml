@@ -1,0 +1,59 @@
+@model EnrollmentCreateViewModel
+@{
+    ViewData["Title"] = "Đăng ký học";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <a class="back-link" asp-controller="Search" asp-action="Details" asp-route-id="@Model.MaHoSo">← Xem hồ sơ gia sư</a>
+        <span class="eyebrow d-block mt-4">GỬI YÊU CẦU HỌC</span>
+        <h1>Đăng ký học với @Model.HoTenGiaSu</h1>
+        <p>Gia sư sẽ dùng thông tin bạn cung cấp để liên hệ trao đổi lịch học.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <form asp-action="Create" method="post" class="profile-form enrollment-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input asp-for="MaHoSo" type="hidden" />
+            <div class="profile-form-grid">
+                <div class="profile-form-field">
+                    <label asp-for="HoTenHocVien" class="form-label">Họ tên học viên</label>
+                    <input asp-for="HoTenHocVien" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="HoTenHocVien" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="SoDienThoai" class="form-label">Số điện thoại</label>
+                    <input asp-for="SoDienThoai" class="form-control" autocomplete="tel" />
+                    <span asp-validation-for="SoDienThoai" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="Email" class="form-label">Email <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="MaLopHoc" class="form-label">Lớp muốn đăng ký</label>
+                    <select asp-for="MaLopHoc" asp-items="Model.LopHocs" class="form-select">
+                        <option value="0">-- Chọn lớp --</option>
+                    </select>
+                    <span asp-validation-for="MaLopHoc" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field profile-form-field-wide">
+                    <label asp-for="NoiDungDangKy" class="form-label">Nội dung trao đổi <span class="optional-label">(không bắt buộc)</span></label>
+                    <textarea asp-for="NoiDungDangKy" class="form-control" rows="4" placeholder="Thời gian mong muốn, mục tiêu học tập..."></textarea>
+                    <span asp-validation-for="NoiDungDangKy" class="field-validation"></span>
+                </div>
+            </div>
+            <div class="profile-form-actions">
+                <a class="btn btn-light" asp-controller="Search" asp-action="Details" asp-route-id="@Model.MaHoSo">Hủy</a>
+                <button class="btn btn-primary" type="submit">Gửi yêu cầu</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

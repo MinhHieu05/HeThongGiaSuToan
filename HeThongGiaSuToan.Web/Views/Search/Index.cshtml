@@ -1,0 +1,171 @@
+@model HeThongGiaSuToan.Web.ViewModels.TutorSearchViewModel
+@{
+    ViewData["Title"] = "Danh sách gia sư";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <span class="eyebrow">DANH SÁCH GIA SƯ</span>
+        <h1>Tìm người dạy Toán phù hợp</h1>
+        <p>Các hồ sơ dưới đây đã được duyệt. Chọn tiêu chí phù hợp để thu hẹp kết quả.</p>
+        <form class="filter-panel" asp-action="Index" method="get">
+            <div class="filter-field filter-keyword">
+                <label for="searchQuery">Tên gia sư hoặc khu vực</label>
+                <input id="searchQuery" name="q" type="search" value="@Model.Query" placeholder="Ví dụ: Nguyễn An" />
+            </div>
+            <div class="filter-field">
+                <label for="areaFilter">Khu vực</label>
+                <select id="areaFilter" name="khuVuc">
+                    <option value="">Tất cả khu vực</option>
+                    @foreach (var area in Model.Areas)
+                    {
+                        <option value="@area" selected="@(Model.Area == area ? "selected" : null)">@area</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="educationFilter">Trình độ</label>
+                <select id="educationFilter" name="trinhDo">
+                    <option value="">Tất cả trình độ</option>
+                    @foreach (var level in Model.EducationLevels)
+                    {
+                        <option value="@level" selected="@(Model.EducationLevel == level ? "selected" : null)">@level</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="classFilter">Lớp học</label>
+                <select id="classFilter" name="maLopHoc">
+                    <option value="">Tất cả lớp</option>
+                    @foreach (var classItem in Model.Classes)
+                    {
+                        <option value="@classItem.MaLopHoc" selected="@(Model.ClassId == classItem.MaLopHoc ? "selected" : null)">@classItem.TenLop</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="methodFilter">Hình thức dạy</label>
+                <select id="methodFilter" name="maHinhThuc">
+                    <option value="">Tất cả hình thức</option>
+                    @foreach (var method in Model.TeachingMethods)
+                    {
+                        <option value="@method.MaHinhThuc" selected="@(Model.TeachingMethodId == method.MaHinhThuc ? "selected" : null)">@method.TenHinhThuc</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="feeFilter">Học phí tối đa (đồng)</label>
+                <input id="feeFilter" name="hocPhiToiDa" type="number" min="0" step="50000" value="@Model.MaximumFee" placeholder="Không giới hạn" />
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" type="submit">Áp dụng bộ lọc</button>
+                <a class="btn btn-light" asp-action="Index">Xóa bộ lọc</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <p class="result-count">
+            Tìm thấy <strong>@Model.TotalResults</strong> hồ sơ
+            @if (Model.TotalPages > 0)
+            {
+                <span> · Trang @Model.Page / @Model.TotalPages</span>
+            }
+        </p>
+        <div class="row g-4">
+            @if (Model.Profiles.Count == 0)
+            {
+                <div class="col-12"><div class="empty-state">Không tìm thấy hồ sơ phù hợp. Hãy thử thay đổi hoặc xóa bớt bộ lọc.</div></div>
+            }
+            else
+            {
+                @foreach (var profile in Model.Profiles)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <article class="tutor-card h-100">
+                            <div class="tutor-card-top">
+                                @if (!string.IsNullOrWhiteSpace(profile.AnhDaiDien))
+                                {
+                                    <img class="avatar" src="@profile.AnhDaiDien" alt="Ảnh đại diện của @profile.HoTen" />
+                                }
+                                else
+                                {
+                                    <div class="avatar avatar-placeholder" aria-hidden="true">@profile.HoTen[..1]</div>
+                                }
+                                <span class="approved-badge"><span aria-hidden="true">✓</span> Đã duyệt</span>
+                            </div>
+                            <h2 class="tutor-name">@profile.HoTen</h2>
+                            <p class="tutor-specialty">@(profile.ThongTinChuyenMon?.TrinhDo ?? "Gia sư Toán") · @(profile.ThongTinChuyenMon?.ChuyenNganh ?? "Toán học")</p>
+                            <p class="tutor-bio">@profile.MoTaBanThan</p>
+                            <div class="tutor-meta"><span aria-hidden="true">⌖</span> @profile.KhuVuc</div>
+                            <div class="tutor-card-bottom">
+                                <div>
+                                    <span class="price-caption">Học phí</span>
+                                    <strong class="tutor-price">
+                                        @if (profile.ThongTinChuyenMon is not null)
+                                        {
+                                            @profile.ThongTinChuyenMon.HocPhi.ToString("N0") <small>đ / @profile.ThongTinChuyenMon.DonViHocPhi</small>
+                                        }
+                                        else
+                                        {
+                                            <span>Liên hệ</span>
+                                        }
+                                    </strong>
+                                </div>
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@profile.MaHoSo">Xem hồ sơ</a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-5" aria-label="Phân trang danh sách gia sư">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-q="@Model.Query"
+                           asp-route-khuVuc="@Model.Area"
+                           asp-route-trinhDo="@Model.EducationLevel"
+                           asp-route-maLopHoc="@Model.ClassId"
+                           asp-route-maHinhThuc="@Model.TeachingMethodId"
+                           asp-route-hocPhiToiDa="@Model.MaximumFee"
+                           asp-route-page="@(Model.Page - 1)"
+                           aria-label="Trang trước">‹</a>
+                    </li>
+                    @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-q="@Model.Query"
+                               asp-route-khuVuc="@Model.Area"
+                               asp-route-trinhDo="@Model.EducationLevel"
+                               asp-route-maLopHoc="@Model.ClassId"
+                               asp-route-maHinhThuc="@Model.TeachingMethodId"
+                               asp-route-hocPhiToiDa="@Model.MaximumFee"
+                               asp-route-page="@pageNumber">@pageNumber</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-q="@Model.Query"
+                           asp-route-khuVuc="@Model.Area"
+                           asp-route-trinhDo="@Model.EducationLevel"
+                           asp-route-maLopHoc="@Model.ClassId"
+                           asp-route-maHinhThuc="@Model.TeachingMethodId"
+                           asp-route-hocPhiToiDa="@Model.MaximumFee"
+                           asp-route-page="@(Model.Page + 1)"
+                           aria-label="Trang sau">›</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</section>

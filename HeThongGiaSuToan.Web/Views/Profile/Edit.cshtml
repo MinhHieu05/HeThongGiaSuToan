@@ -1,0 +1,70 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<section class="page-heading">
+    <div class="container">
+        <a class="back-link" asp-action="Index">← Hồ sơ của tôi</a>
+        <span class="eyebrow d-block mt-4">HỒ SƠ CÁ NHÂN</span>
+        <h1>Thông tin cá nhân</h1>
+        <p>Thông tin được dùng để giới thiệu bạn với học viên đang tìm gia sư.</p>
+    </div>
+</section>
+
+<section class="section-space pt-4">
+    <div class="container">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" class="profile-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="profile-form-grid">
+                <div class="profile-form-field">
+                    <label asp-for="HoTen" class="form-label">Họ và tên</label>
+                    <input asp-for="HoTen" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="HoTen" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="NgaySinh" class="form-label">Ngày sinh</label>
+                    <input asp-for="NgaySinh" type="date" class="form-control" />
+                    <span asp-validation-for="NgaySinh" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="GioiTinh" class="form-label">Giới tính <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="GioiTinh" class="form-control" maxlength="20" />
+                    <span asp-validation-for="GioiTinh" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="DiaChi" class="form-label">Địa chỉ <span class="optional-label">(không bắt buộc)</span></label>
+                    <input asp-for="DiaChi" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="DiaChi" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field">
+                    <label asp-for="KhuVuc" class="form-label">Khu vực có thể dạy</label>
+                    <input asp-for="KhuVuc" class="form-control" placeholder="Ví dụ: Quận 1, TP. Hồ Chí Minh" />
+                    <span asp-validation-for="KhuVuc" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field profile-form-field-wide">
+                    <label asp-for="MoTaBanThan" class="form-label">Giới thiệu bản thân <span class="optional-label">(không bắt buộc)</span></label>
+                    <textarea asp-for="MoTaBanThan" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="MoTaBanThan" class="field-validation"></span>
+                </div>
+                <div class="profile-form-field profile-form-field-wide">
+                    <label asp-for="AnhDaiDien" class="form-label">Ảnh đại diện <span class="optional-label">(JPG, PNG hoặc WebP, tối đa 2 MB)</span></label>
+                    @if (!string.IsNullOrWhiteSpace(Model.AnhDaiDienHienTai))
+                    {
+                        <img class="profile-avatar mb-3" src="@Model.AnhDaiDienHienTai" alt="Ảnh đại diện hiện tại" />
+                    }
+                    <input asp-for="AnhDaiDien" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                    <span asp-validation-for="AnhDaiDien" class="field-validation"></span>
+                </div>
+            </div>
+            <div class="profile-form-actions">
+                <a class="btn btn-light" asp-action="Index">Hủy</a>
+                <button class="btn btn-primary" type="submit">Lưu thông tin</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,74 @@
+@model HeThongGiaSuToan.Web.ViewModels.RegisterAccountViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<section class="account-page">
+    <div class="account-card">
+        <span class="eyebrow">THAM GIA CÙNG CHÚNG TÔI</span>
+        <h1>Tạo tài khoản gia sư</h1>
+        <p class="account-intro">Chọn một trong hai cách kích hoạt: xác thực email bằng OTP để vào hệ thống ngay, hoặc chờ quản trị viên duyệt tài khoản.</p>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label">Tên đăng nhập</label>
+                <input asp-for="UserName" class="form-control" autocomplete="username" />
+                <span asp-validation-for="UserName" class="field-validation"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-validation"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label">Số điện thoại <span class="optional-label">(không bắt buộc)</span></label>
+                <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="field-validation"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label">Vai trò</label>
+                <select asp-for="Role" class="form-select">
+                    <option value="">Chọn vai trò</option>
+                    <option value="GiaoVien">Giáo viên</option>
+                    <option value="GiaSu">Gia sư</option>
+                </select>
+                <span asp-validation-for="Role" class="field-validation"></span>
+            </div>
+            <fieldset class="mb-4">
+                <legend class="form-label">Cách kích hoạt tài khoản</legend>
+                <label class="verification-option">
+                    <input asp-for="VerificationMethod" type="radio" value="Otp" />
+                    <span>
+                        <strong>Xác thực bằng mã OTP</strong>
+                        <small>Gửi mã đến email; nhập mã hợp lệ để kích hoạt tài khoản ngay.</small>
+                    </span>
+                </label>
+                <label class="verification-option">
+                    <input asp-for="VerificationMethod" type="radio" value="ManagerApproval" />
+                    <span>
+                        <strong>Chờ quản trị viên phê duyệt</strong>
+                        <small>Không cần OTP; quản trị viên sẽ duyệt hoặc từ chối yêu cầu.</small>
+                    </span>
+                </label>
+                <span asp-validation-for="VerificationMethod" class="field-validation"></span>
+            </fieldset>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Mật khẩu</label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="field-validation"></span>
+                <span class="form-hint">Ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.</span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label">Nhập lại mật khẩu</label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="field-validation"></span>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Tạo tài khoản</button>
+        </form>
+        <p class="account-bottom">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
